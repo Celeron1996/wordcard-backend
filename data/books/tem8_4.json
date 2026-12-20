@@ -1,0 +1,38 @@
+{
+  "category": "八级单词",
+  "title": "八级翻译词汇",
+  "words": [
+    {
+      "word": "abandon",
+      "phonetic": "/əˈbændən/",
+      "meaning": "v. 放弃；抛弃"
+    },
+    {
+      "word": "benefit",
+      "phonetic": "/ˈbenɪfɪt/",
+      "meaning": "n. 利益；好处"
+    },
+    {
+      "word": "campus",
+      "phonetic": "/ˈkæmpəs/",
+      "meaning": "n. 校园"
+    },
+    {
+      "word": "debate",
+      "phonetic": "/dɪˈbeɪt/",
+      "meaning": "n. 辩论；争论"
+    },
+    {
+      "word": "efficient",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "meaning": "adj. 高效的；有能力的"
+    },
+    {
+      "word": "feature",
+      "phonetic": "/ˈfiːtʃə/",
+      "meaning": "n. 特征；特色"
+    }
+  ],
+  "uid": "wb-3a93097426d4417c94f5175eaa6d170d",
+  "image_url": "/covers/tem8.jpg"
+}

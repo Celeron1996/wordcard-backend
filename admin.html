@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordCard 管理后台</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font: inherit; }
+  [hidden] { display: none !important; }
+
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 28px 26px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+  .login-card h1 { margin: 0 0 4px; font-size: 22px; }
+  .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field > span { color: var(--muted); font-size: 12px; font-weight: 600; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.45; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 14px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: #cbd5e1; background: #f8fafc; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+  .btn-danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+  .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+  .btn-small { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+  .btn-block { width: 100%; }
+
+  .msg { min-height: 20px; margin-top: 10px; font-size: 13px; white-space: pre-wrap; }
+  .msg.error { color: var(--danger); }
+  .msg.success { color: var(--success); }
+  .msg.info { color: var(--muted); }
+
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .tab-btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    padding: 7px 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .tab-btn:hover { background: var(--bg); color: var(--text); }
+  .tab-btn.active { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+
+  .content { max-width: 1180px; margin: 0 auto; padding: 20px 18px 60px; }
+  .panel[hidden] { display: none; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .row > .grow { flex: 1; min-width: 200px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .cell-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cover-thumb {
+    width: 44px; height: 58px; border-radius: 6px; object-fit: cover;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .cover-preview {
+    width: 110px; height: 146px; border-radius: 10px; object-fit: cover;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border: 1px solid var(--border);
+  }
+  .cover-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 14px; }
+  .cover-ctrl { flex: 1; min-width: 230px; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .release-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .release-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fcfdff; }
+  .release-card .current { margin-bottom: 12px; padding: 10px; border-radius: 8px; background: var(--bg); font-size: 12.5px; }
+  .file-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 820px) {
+    .grid, .grid-3, .release-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 12px; }
+    .content { padding: 14px 10px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <h1>WordCard 管理后台</h1>
+    <p>请输入管理员账号和密码登录。</p>
+    <label class="field">
+      <span>管理员账号</span>
+      <input id="loginUser" type="text" autocomplete="username" required>
+    </label>
+    <label class="field">
+      <span>密码</span>
+      <input id="loginPass" type="password" autocomplete="current-password" required>
+    </label>
+    <button id="loginBtn" class="btn btn-primary btn-block" type="submit">登录</button>
+    <div id="loginMsg" class="msg"></div>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <div class="topbar">
+    <div class="brand">WordCard 管理后台 <small id="adminUserLabel"></small></div>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="releases" type="button">APP / 固件发布</button>
+      <button class="tab-btn" data-tab="categories" type="button">分类管理</button>
+      <button class="tab-btn" data-tab="books" type="button">词书管理</button>
+    </div>
+    <button id="logoutBtn" class="btn btn-small" type="button">退出登录</button>
+  </div>
+
+  <div class="content">
+    <!-- Releases -->
+    <section id="tab-releases" class="panel">
+      <div class="release-grid">
+        <div class="card">
+          <h2>上传 APP 更新（APK）</h2>
+          <div id="currentApp" class="current">加载中...</div>
+          <form id="appReleaseForm">
+            <div class="grid">
+              <label class="field">
+                <span>versionCode（正整数）</span>
+                <input id="appVersionCode" type="number" min="1" step="1" required>
+              </label>
+              <label class="field">
+                <span>versionName（如 2.19）</span>
+                <input id="appVersionName" type="text" placeholder="2.19" required>
+              </label>
+            </div>
+            <label class="field">
+              <span>更新说明</span>
+              <textarea id="appNotes" rows="3" placeholder="本次更新内容"></textarea>
+            </label>
+            <label class="field">
+              <span>APK 文件</span>
+              <input id="appFile" type="file" accept=".apk,application/vnd.android.package-archive" required>
+            </label>
+            <button id="appUploadBtn" class="btn btn-primary" type="submit">上传并设为最新版</button>
+            <div id="appMsg" class="msg"></div>
+          </form>
+          <div class="hint">现有 APK 文件：<span id="appFiles" class="mono">-</span></div>
+        </div>
+
+        <div class="card">
+          <h2>上传固件更新（BIN）</h2>
+          <div id="currentFirmware" class="current">加载中...</div>
+          <form id="firmwareReleaseForm">
+            <label class="field">
+              <span>固件版本号（x.y.z）</span>
+              <input id="fwVersion" type="text" placeholder="1.7.3" required>
+            </label>
+            <label class="field">
+              <span>更新说明</span>
+              <textarea id="fwNotes" rows="3" placeholder="本次固件更新内容"></textarea>
+            </label>
+            <label class="field">
+              <span>固件 .bin 文件（最大 160 KB）</span>
+              <input id="fwFile" type="file" accept=".bin,application/octet-stream" required>
+            </label>
+            <button id="fwUploadBtn" class="btn btn-primary" type="submit">上传并设为最新版</button>
+            <div id="fwMsg" class="msg"></div>
+          </form>
+          <div class="hint">现有固件文件：<span id="fwFiles" class="mono">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section id="tab-categories" class="panel" hidden>
+      <div class="card">
+        <h2>新增分类</h2>
+        <form id="categoryAddForm" class="row">
+          <label class="field grow" style="margin-bottom:0">
+            <span>分类名称（将按列表顺序展示在 APP 云端词书页面）</span>
+            <input id="newCategoryName" type="text" maxlength="64" placeholder="例如：考研单词" required>
+          </label>
+          <button id="addCategoryBtn" class="btn btn-primary" type="submit">添加分类</button>
+        </form>
+        <div id="categoryMsg" class="msg"></div>
+        <p class="hint">编辑分类名称时，该分类下的词书会自动迁移到新名称；删除仍有词书的分类时，这些词书会自动移动到「未分类」。</p>
+      </div>
+      <div class="card">
+        <h2>分类列表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>顺序</th><th>分类名称</th><th>词书数量</th><th>操作</th></tr></thead>
+            <tbody id="categoryTableBody"></tbody>
+          </table>
+        </div>
+        <div id="categoryListMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- Books -->
+    <section id="tab-books" class="panel" hidden>
+      <div class="card" id="bookEditorCard" hidden>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 id="bookEditorTitle" style="margin:0">新建词书</h2>
+          <button id="cancelBookBtn" class="btn btn-small" type="button">收起编辑器</button>
+        </div>
+        <div class="grid-3">
+          <label class="field">
+            <span>词书 ID（新建可留空自动生成；仅字母/数字/_/-）</span>
+            <input id="bookId" type="text" maxlength="64" placeholder="如 cet4_new">
+          </label>
+          <label class="field">
+            <span>标题（UTF-8 最大 48 字节）</span>
+            <input id="bookTitle" type="text">
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select id="bookCategory"></select>
+          </label>
+        </div>
+        <div class="grid">
+          <label class="field">
+            <span>UID（可留空自动生成）</span>
+            <input id="bookUid" type="text" maxlength="63">
+          </label>
+          <label class="field">
+            <span>封面 URL（image_url，可留空使用默认封面）</span>
+            <input id="bookImageUrl" type="text" placeholder="/covers/default.jpg">
+          </label>
+        </div>
+        <div class="cover-row">
+          <img id="bookCoverPreview" class="cover-preview" alt="封面预览">
+          <div class="cover-ctrl">
+            <label class="field">
+              <span>上传 / 更换词书封面（JPG / PNG / WEBP，最大 5 MB）</span>
+              <input id="bookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <div class="actions">
+              <button id="resetCoverBtn" class="btn btn-small" type="button">恢复默认封面</button>
+            </div>
+            <div class="hint" style="margin-top:8px">上传封面需先保存词书（新建词书会先创建，再自动上传所选封面）。</div>
+          </div>
+        </div>
+        <label class="field">
+          <span>单词列表（JSON 数组，每项含 word / phonetic / meaning）</span>
+          <textarea id="bookWords" rows="15" placeholder='[
+  {"word": "apple", "phonetic": "/ˈæpl/", "meaning": "n. 苹果"}
+]'></textarea>
+        </label>
+        <div class="row" style="margin-bottom:8px">
+          <label class="field grow" style="margin-bottom:0">
+            <span>从 JSON 文件导入（整本词书 JSON 或 words 数组）</span>
+            <input id="bookJsonFile" type="file" accept=".json,application/json">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="saveBookBtn" class="btn btn-primary" type="button">保存词书</button>
+          <button id="deleteBookFromEditorBtn" class="btn btn-danger" type="button" hidden>删除该词书</button>
+        </div>
+        <div id="bookEditorMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">词书列表</h2>
+          <button id="newBookBtn" class="btn btn-primary btn-small" type="button">新建词书</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <label class="field grow" style="margin-bottom:0">
+            <span>按分类筛选</span>
+            <select id="bookFilterCategory"><option value="">全部分类</option></select>
+          </label>
+          <label class="field grow" style="margin-bottom:0">
+            <span>搜索标题 / ID / UID</span>
+            <input id="bookSearch" type="text" placeholder="输入关键词过滤">
+          </label>
+        </div>
+        <div id="bookListMsg" class="msg"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>封面</th><th>ID / 标题</th><th>分类</th><th>词数</th><th>UID</th><th>操作</th></tr>
+            </thead>
+            <tbody id="bookTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const pathNoSlash = window.location.pathname.replace(/\/+$/, "");
+  const adminBase = pathNoSlash.endsWith("/admin")
+    ? pathNoSlash.slice(0, -"/admin".length)
+    : "";
+  const ROOT = (adminBase || "") + "/";
+  const API = ROOT + "admin/api/";
+
+  const $ = (id) => document.getElementById(id);
+  let categoriesCache = [];
+  let booksCache = [];
+  let editingBookId = null;
+  let currentTab = "releases";
+
+  function assetUrl(url) {
+    const value = (url || "").trim();
+    if (!value) return "";
+    if (value.startsWith("http://") || value.startsWith("https://")) return value;
+    return ROOT + value.replace(/^\/+/, "");
+  }
+
+  function setMsg(el, text, type) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "msg " + (type || "info");
+  }
+
+  function makeEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  async function api(path, options) {
+    const opts = Object.assign({ method: "GET", credentials: "same-origin" }, options || {});
+    const headers = Object.assign({}, opts.headers || {});
+    if (opts.body !== undefined && opts.body !== null &&
+        !(opts.body instanceof FormData) && typeof opts.body !== "string") {
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(opts.body);
+    }
+    opts.headers = headers;
+    const res = await fetch(API + path, opts);
+    const text = await res.text();
+    let data = null;
+    if (text) {
+      try { data = JSON.parse(text); } catch (e) { data = text; }
+    }
+    if (res.status === 401 && path !== "login" && path !== "session") {
+      showLogin("登录已过期，请重新登录");
+      throw new Error("登录已过期，请重新登录");
+    }
+    if (!res.ok) {
+      let detail = (data && (data.detail || data.error)) || ("请求失败（HTTP " + res.status + "）");
+      if (typeof detail !== "string") detail = JSON.stringify(detail);
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  function showLogin(message) {
+    $("appView").hidden = true;
+    $("loginView").hidden = false;
+    $("loginPass").value = "";
+    setMsg($("loginMsg"), message || "", message ? "error" : "");
+    setTimeout(() => $("loginUser").focus(), 0);
+  }
+
+  function showApp(username) {
+    $("loginView").hidden = true;
+    $("appView").hidden = false;
+    $("adminUserLabel").textContent = username ? ("· " + username) : "";
+    switchTab(currentTab);
+  }
+
+  function switchTab(name) {
+    currentTab = name;
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === name);
+    });
+    ["releases", "categories", "books"].forEach((tab) => {
+      const panel = $("tab-" + tab);
+      if (panel) panel.hidden = tab !== name;
+    });
+    if (name === "releases") loadReleases();
+    if (name === "categories") loadCategories();
+    if (name === "books") loadBooksAndCategories();
+  }
+
+  // ---- Login ----
+  $("loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    setMsg($("loginMsg"), "正在登录...", "info");
+    try {
+      const data = await api("login", {
+        method: "POST",
+        body: { username: $("loginUser").value.trim(), password: $("loginPass").value }
+      });
+      setMsg($("loginMsg"), "", "");
+      showApp(data.username);
+      loadReleases();
+    } catch (err) {
+      setMsg($("loginMsg"), err.message || String(err), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await api("logout", { method: "POST" }); } catch (e) {}
+    showLogin("已退出登录");
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // ---- Releases ----
+  function renderReleaseFileList(el, files) {
+    el.textContent = (files && files.length) ? files.join("、") : "无";
+  }
+
+  async function loadReleases() {
+    try {
+      const data = await api("releases");
+      const app = data.app;
+      const fw = data.firmware;
+      const appBox = $("currentApp");
+      appBox.textContent = "";
+      if (app) {
+        appBox.appendChild(makeEl("div", "", "当前版本：" + app.version_name + "（code " + app.version_code + "）"));
+        appBox.appendChild(makeEl("div", "mono", "文件：" + (app.download_url || "").split("/").pop()));
+        appBox.appendChild(makeEl("div", "mono", "SHA256：" + app.sha256));
+        if (app.notes) appBox.appendChild(makeEl("div", "", "说明：" + app.notes));
+      } else {
+        appBox.textContent = "尚未配置 APP 版本";
+      }
+      const fwBox = $("currentFirmware");
+      fwBox.textContent = "";
+      if (fw) {
+        fwBox.appendChild(makeEl("div", "", "当前版本：" + fw.version));
+        fwBox.appendChild(makeEl("div", "mono", "文件：" + (fw.download_url || "").split("/").pop()));
+        fwBox.appendChild(makeEl("div", "mono", "SHA256：" + fw.sha256));
+        if (fw.notes) fwBox.appendChild(makeEl("div", "", "说明：" + fw.notes));
+      } else {
+        fwBox.textContent = "尚未配置固件版本";
+      }
+      renderReleaseFileList($("appFiles"), data.app_files);
+      renderReleaseFileList($("fwFiles"), data.firmware_files);
+    } catch (err) {
+      setMsg($("appMsg"), err.message || String(err), "error");
+      setMsg($("fwMsg"), err.message || String(err), "error");
+    }
+  }
+
+  $("appReleaseForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("appUploadBtn");
+    const file = $("appFile").files[0];
+    if (!file) {
+      setMsg($("appMsg"), "请选择 APK 文件", "error");
+      return;
+    }
+    const fd = new FormData();
+    fd.append("version_code", $("appVersionCode").value.trim());
+    fd.append("version_name", $("appVersionName").value.trim());
+    fd.append("notes", $("appNotes").value.trim());
+    fd.append("file", file);
+    btn.disabled = true;
+    setMsg($("appMsg"), "正在上传 APK，请稍候...", "info");
+    try {
+      const data = await api("app/release", { method: "POST", body: fd });
+      setMsg($("appMsg"), "上传成功：APP " + data.app.version_name + " 已设为最新版本", "success");
+      $("appReleaseForm").reset();
+      await loadReleases();
+    } catch (err) {
+      setMsg($("appMsg"), "上传失败：" + (err.message || String(err)), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("firmwareReleaseForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("fwUploadBtn");
+    const file = $("fwFile").files[0];
+    if (!file) {
+      setMsg($("fwMsg"), "请选择固件 .bin 文件", "error");
+      return;
+    }
+    const fd = new FormData();
+    fd.append("version", $("fwVersion").value.trim());
+    fd.append("notes", $("fwNotes").value.trim());
+    fd.append("file", file);
+    btn.disabled = true;
+    setMsg($("fwMsg"), "正在上传固件，请稍候...", "info");
+    try {
+      const data = await api("firmware/release", { method: "POST", body: fd });
+      setMsg($("fwMsg"), "上传成功：固件 " + data.firmware.version + " 已设为最新版本", "success");
+      $("firmwareReleaseForm").reset();
+      await loadReleases();
+    } catch (err) {
+      setMsg($("fwMsg"), "上传失败：" + (err.message || String(err)), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---- Categories ----
+  async function loadCategories() {
+    try {
+      const data = await api("categories");
+      categoriesCache = data.categories || [];
+      renderCategories();
+    } catch (err) {
+      setMsg($("categoryListMsg"), "加载分类失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  function renderCategories() {
+    const tbody = $("categoryTableBody");
+    tbody.textContent = "";
+    if (!categoriesCache.length) {
+      const tr = document.createElement("tr");
+      const td = makeEl("td", "muted", "暂无分类");
+      td.colSpan = 4;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    categoriesCache.forEach((cat, idx) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeEl("td", "", idx + 1));
+      const nameTd = document.createElement("td");
+      nameTd.appendChild(makeEl("span", "pill", cat.name));
+      tr.appendChild(nameTd);
+      tr.appendChild(makeEl("td", "", cat.book_count + " 本"));
+      const actionTd = document.createElement("td");
+      const wrap = makeEl("div", "cell-actions");
+      const renameBtn = makeEl("button", "btn btn-small", "重命名");
+      renameBtn.type = "button";
+      renameBtn.addEventListener("click", () => renameCategory(cat.name));
+      const delBtn = makeEl("button", "btn btn-small btn-danger", "删除");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", () => deleteCategory(cat.name, cat.book_count));
+      wrap.appendChild(renameBtn);
+      wrap.appendChild(delBtn);
+      actionTd.appendChild(wrap);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("categoryAddForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("addCategoryBtn");
+    const input = $("newCategoryName");
+    const name = input.value.trim();
+    if (!name) return;
+    btn.disabled = true;
+    setMsg($("categoryMsg"), "正在添加分类...", "info");
+    try {
+      await api("categories", { method: "POST", body: { name } });
+      input.value = "";
+      setMsg($("categoryMsg"), "已添加分类：" + name, "success");
+      await loadCategories();
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("categoryMsg"), "添加失败：" + (err.message || String(err)), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  async function renameCategory(oldName) {
+    const input = window.prompt("输入新的分类名称：", oldName);
+    if (input === null) return;
+    const newName = input.trim();
+    if (!newName || newName === oldName) return;
+    try {
+      await api("categories/" + encodeURIComponent(oldName), {
+        method: "PUT",
+        body: { name: newName }
+      });
+      setMsg($("categoryListMsg"), "分类已重命名为：" + newName, "success");
+      await loadCategories();
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("categoryListMsg"), "重命名失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  async function deleteCategory(name, bookCount) {
+    let tip = "确认删除分类“" + name + "”？";
+    if (bookCount > 0) {
+      tip += "\n该分类下有 " + bookCount + " 本词书，删除后这些词书将移动到“未分类”。";
+    }
+    if (!window.confirm(tip)) return;
+    try {
+      const data = await api("categories/" + encodeURIComponent(name), { method: "DELETE" });
+      setMsg($("categoryListMsg"),
+        "已删除分类：" + name + (data.moved_books > 0 ? "（移动了 " + data.moved_books + " 本词书到未分类）" : ""),
+        "success");
+      await loadCategories();
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("categoryListMsg"), "删除失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  // ---- Books ----
+  async function loadBooksAndCategories() {
+    try {
+      const [catData, bookData] = await Promise.all([
+        api("categories"),
+        api("books")
+      ]);
+      categoriesCache = catData.categories || [];
+      booksCache = bookData.books || [];
+      renderCategorySelectors();
+      renderBooks();
+      if ($("tab-categories") && !$("tab-categories").hidden) renderCategories();
+    } catch (err) {
+      setMsg($("bookListMsg"), "加载词书失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  function renderCategorySelectors() {
+    const filter = $("bookFilterCategory");
+    const selectedFilter = filter.value;
+    filter.textContent = "";
+    const allOpt = makeEl("option", "", "全部分类");
+    allOpt.value = "";
+    filter.appendChild(allOpt);
+    categoriesCache.forEach((cat) => {
+      const opt = makeEl("option", "", cat.name + "（" + cat.book_count + "）");
+      opt.value = cat.name;
+      filter.appendChild(opt);
+    });
+    filter.value = categoriesCache.some((c) => c.name === selectedFilter) ? selectedFilter : "";
+
+    const sel = $("bookCategory");
+    const selected = sel.value;
+    sel.textContent = "";
+    categoriesCache.forEach((cat) => {
+      const opt = makeEl("option", "", cat.name);
+      opt.value = cat.name;
+      sel.appendChild(opt);
+    });
+    if (categoriesCache.some((c) => c.name === selected)) {
+      sel.value = selected;
+    }
+  }
+
+  function renderBooks() {
+    const tbody = $("bookTableBody");
+    tbody.textContent = "";
+    const filterCat = $("bookFilterCategory").value;
+    const keyword = $("bookSearch").value.trim().toLowerCase();
+    const filtered = booksCache.filter((b) => {
+      if (filterCat && b.category !== filterCat) return false;
+      if (keyword) {
+        const hay = [b.title, b.id, b.uid].join(" ").toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+    if (!filtered.length) {
+      const tr = document.createElement("tr");
+      const td = makeEl("td", "muted", booksCache.length ? "没有符合筛选条件的词书" : "暂无词书，点击右上角“新建词书”添加");
+      td.colSpan = 6;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    filtered.forEach((book) => {
+      const tr = document.createElement("tr");
+      const coverTd = document.createElement("td");
+      const img = document.createElement("img");
+      img.className = "cover-thumb";
+      img.alt = "封面";
+      img.src = assetUrl(book.image_url);
+      img.addEventListener("error", () => { img.style.visibility = "hidden"; });
+      coverTd.appendChild(img);
+      tr.appendChild(coverTd);
+
+      const infoTd = document.createElement("td");
+      infoTd.appendChild(makeEl("div", "mono muted", book.id));
+      infoTd.appendChild(makeEl("div", "", book.title));
+      tr.appendChild(infoTd);
+
+      const catTd = document.createElement("td");
+      catTd.appendChild(makeEl("span", "pill", book.category));
+      tr.appendChild(catTd);
+      tr.appendChild(makeEl("td", "", book.word_count));
+      tr.appendChild(makeEl("td", "mono", book.uid));
+
+      const actionTd = document.createElement("td");
+      const wrap = makeEl("div", "cell-actions");
+      const editBtn = makeEl("button", "btn btn-small", "编辑");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", () => openBookEditor(book.id));
+      const delBtn = makeEl("button", "btn btn-small btn-danger", "删除");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", () => deleteBook(book.id, book.title));
+      wrap.appendChild(editBtn);
+      wrap.appendChild(delBtn);
+      actionTd.appendChild(wrap);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("bookFilterCategory").addEventListener("change", renderBooks);
+  $("bookSearch").addEventListener("input", renderBooks);
+
+  function setCoverPreview(url) {
+    const img = $("bookCoverPreview");
+    const resolved = assetUrl(url || "/covers/default.jpg");
+    img.src = resolved;
+    img.style.visibility = resolved ? "visible" : "hidden";
+  }
+  $("bookCoverPreview").addEventListener("error", () => {
+    $("bookCoverPreview").style.visibility = "hidden";
+  });
+
+  function openNewBook() {
+    if (!categoriesCache.length) {
+      setMsg($("bookListMsg"), "请先在“分类管理”中创建至少一个分类，再新建词书", "error");
+      switchTab("categories");
+      return;
+    }
+    editingBookId = null;
+    $("bookEditorCard").hidden = false;
+    $("bookEditorTitle").textContent = "新建词书";
+    $("bookId").value = "";
+    $("bookId").disabled = false;
+    $("bookTitle").value = "";
+    $("bookUid").value = "";
+    $("bookImageUrl").value = "/covers/default.jpg";
+    $("bookWords").value = "[\n  {\n    \"word\": \"\",\n    \"phonetic\": \"\",\n    \"meaning\": \"\"\n  }\n]";
+    $("bookCoverFile").value = "";
+    $("bookJsonFile").value = "";
+    $("bookCategory").value = categoriesCache[0] ? categoriesCache[0].name : "";
+    $("deleteBookFromEditorBtn").hidden = true;
+    setCoverPreview("/covers/default.jpg");
+    setMsg($("bookEditorMsg"), "", "");
+    $("bookEditorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function openBookEditor(bookId) {
+    try {
+      const book = await api("books/" + encodeURIComponent(bookId));
+      if (!categoriesCache.some((c) => c.name === book.category)) {
+        await loadBooksAndCategories();
+      }
+      editingBookId = book.id;
+      $("bookEditorCard").hidden = false;
+      $("bookEditorTitle").textContent = "编辑词书：" + book.id;
+      $("bookId").value = book.id;
+      $("bookId").disabled = true;
+      $("bookTitle").value = book.title || "";
+      $("bookUid").value = book.uid || "";
+      $("bookImageUrl").value = book.image_url || "/covers/default.jpg";
+      $("bookCategory").value = book.category || "";
+      $("bookWords").value = JSON.stringify(book.words || [], null, 2);
+      $("bookCoverFile").value = "";
+      $("bookJsonFile").value = "";
+      $("deleteBookFromEditorBtn").hidden = false;
+      setCoverPreview(book.image_url || "/covers/default.jpg");
+      setMsg($("bookEditorMsg"), "", "");
+      $("bookEditorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setMsg($("bookListMsg"), "打开词书失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  $("newBookBtn").addEventListener("click", openNewBook);
+
+  function closeBookEditor() {
+    editingBookId = null;
+    $("bookEditorCard").hidden = true;
+    $("bookId").disabled = false;
+    setMsg($("bookEditorMsg"), "", "");
+  }
+  $("cancelBookBtn").addEventListener("click", closeBookEditor);
+
+  async function saveBook() {
+    const btn = $("saveBookBtn");
+    let words;
+    try {
+      words = JSON.parse($("bookWords").value);
+      if (!Array.isArray(words)) throw new Error("必须是 JSON 数组");
+    } catch (err) {
+      setMsg($("bookEditorMsg"), "单词列表 JSON 解析失败：" + (err.message || String(err)), "error");
+      return;
+    }
+    const payload = {
+      title: $("bookTitle").value.trim(),
+      category: $("bookCategory").value,
+      uid: $("bookUid").value.trim(),
+      image_url: $("bookImageUrl").value.trim() || "/covers/default.jpg",
+      words: words
+    };
+    if (!payload.title) {
+      setMsg($("bookEditorMsg"), "请输入词书标题", "error");
+      return;
+    }
+    if (!payload.category) {
+      setMsg($("bookEditorMsg"), "请选择分类", "error");
+      return;
+    }
+    const coverFile = $("bookCoverFile").files[0];
+    btn.disabled = true;
+    let savedId = editingBookId;
+    try {
+      let result;
+      if (editingBookId) {
+        result = await api("books/" + encodeURIComponent(editingBookId), {
+          method: "PUT",
+          body: payload
+        });
+      } else {
+        payload.id = $("bookId").value.trim();
+        result = await api("books", { method: "POST", body: payload });
+      }
+      savedId = result.book.id;
+      editingBookId = savedId;
+      $("bookId").value = savedId;
+      $("bookId").disabled = true;
+      $("bookEditorTitle").textContent = "编辑词书：" + savedId;
+      $("deleteBookFromEditorBtn").hidden = false;
+      let savedCover = false;
+      if (coverFile) {
+        setMsg($("bookEditorMsg"), "词书已保存，正在上传封面...", "info");
+        const fd = new FormData();
+        fd.append("file", coverFile);
+        const coverResult = await api("books/" + encodeURIComponent(savedId) + "/cover", {
+          method: "POST",
+          body: fd
+        });
+        $("bookImageUrl").value = coverResult.image_url;
+        setCoverPreview(coverResult.image_url);
+        $("bookCoverFile").value = "";
+        savedCover = true;
+      } else {
+        const img = result.book.image_url || payload.image_url;
+        $("bookImageUrl").value = img;
+        setCoverPreview(img);
+      }
+      setMsg($("bookEditorMsg"), "词书已保存" + (savedCover ? "（封面已更新）" : ""), "success");
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("bookEditorMsg"), "保存失败：" + (err.message || String(err)), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  $("saveBookBtn").addEventListener("click", saveBook);
+
+  async function deleteBook(bookId, title) {
+    if (!window.confirm("确认删除词书“" + (title || bookId) + "”？此操作不可恢复。")) return;
+    try {
+      await api("books/" + encodeURIComponent(bookId), { method: "DELETE" });
+      if (editingBookId === bookId) closeBookEditor();
+      setMsg($("bookListMsg"), "已删除词书：" + bookId, "success");
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("bookListMsg"), "删除失败：" + (err.message || String(err)), "error");
+    }
+  }
+
+  $("deleteBookFromEditorBtn").addEventListener("click", () => {
+    if (!editingBookId) return;
+    const current = booksCache.find((b) => b.id === editingBookId);
+    deleteBook(editingBookId, current ? current.title : editingBookId);
+  });
+
+  $("resetCoverBtn").addEventListener("click", async () => {
+    if (!editingBookId) {
+      $("bookImageUrl").value = "/covers/default.jpg";
+      $("bookCoverFile").value = "";
+      setCoverPreview("/covers/default.jpg");
+      return;
+    }
+    if (!window.confirm("确认将该词书封面恢复为默认封面？")) return;
+    try {
+      const result = await api("books/" + encodeURIComponent(editingBookId) + "/cover", {
+        method: "DELETE"
+      });
+      $("bookImageUrl").value = result.image_url;
+      $("bookCoverFile").value = "";
+      setCoverPreview(result.image_url);
+      setMsg($("bookEditorMsg"), "已恢复默认封面", "success");
+      await loadBooksAndCategories();
+    } catch (err) {
+      setMsg($("bookEditorMsg"), "恢复默认封面失败：" + (err.message || String(err)), "error");
+    }
+  });
+
+  $("bookJsonFile").addEventListener("change", async () => {
+    const file = $("bookJsonFile").files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (Array.isArray(data)) {
+        $("bookWords").value = JSON.stringify(data, null, 2);
+        setMsg($("bookEditorMsg"), "已从文件导入 words 数组", "success");
+        return;
+      }
+      if (!data || typeof data !== "object") throw new Error("JSON 根对象格式不支持");
+      if (typeof data.title === "string" && !$("bookTitle").value.trim()) {
+        $("bookTitle").value = data.title.trim();
+      } else if (typeof data.title === "string" && !editingBookId) {
+        $("bookTitle").value = data.title.trim();
+      }
+      if (typeof data.uid === "string" && !$("bookUid").value.trim()) {
+        $("bookUid").value = data.uid.trim();
+      }
+      if (typeof data.image_url === "string" && data.image_url.trim()) {
+        $("bookImageUrl").value = data.image_url.trim();
+        setCoverPreview(data.image_url.trim());
+      }
+      if (typeof data.category === "string" && data.category.trim()) {
+        const cat = data.category.trim();
+        if (!categoriesCache.some((c) => c.name === cat)) {
+          setMsg($("bookEditorMsg"), "提示：文件中的分类“" + cat + "”当前不存在，请先在分类管理中创建或手动选择分类。", "info");
+        }
+        if (categoriesCache.some((c) => c.name === cat)) $("bookCategory").value = cat;
+      }
+      if (Array.isArray(data.words)) {
+        $("bookWords").value = JSON.stringify(data.words, null, 2);
+      } else {
+        throw new Error("缺少 words 数组");
+      }
+      setMsg($("bookEditorMsg"), "已从文件导入词书内容（保存后生效）", "success");
+    } catch (err) {
+      setMsg($("bookEditorMsg"), "读取 JSON 文件失败：" + (err.message || String(err)), "error");
+    } finally {
+      $("bookJsonFile").value = "";
+    }
+  });
+
+  // ---- Boot ----
+  (async function boot() {
+    try {
+      const data = await api("session");
+      if (data.authenticated) {
+        showApp(data.username);
+        loadReleases();
+      } else {
+        showLogin("");
+      }
+    } catch (err) {
+      showLogin("无法连接后台服务：" + (err.message || String(err)));
+    }
+  })();
+})();
+</script>
+</body>
+</html>

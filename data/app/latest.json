@@ -1,0 +1,7 @@
+{
+  "version_code": 39,
+  "version_name": "2.19",
+  "apk_file": "wordcard-2.19.apk",
+  "sha256": "c218c23ea446fe69c436fa3cc3009deb28640bb1ab472b195997179aa2736342",
+  "notes": "云端词书分类改为从服务端 /api/categories 拉取；配合管理后台管理词书分类、词书及封面/APP/固件发布"
+}

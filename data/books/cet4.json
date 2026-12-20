@@ -1,0 +1,38 @@
+{
+  "title": "四级示例词书",
+  "words": [
+    {
+      "word": "abandon",
+      "phonetic": "/əˈbændən/",
+      "meaning": "v. 放弃；抛弃"
+    },
+    {
+      "word": "benefit",
+      "phonetic": "/ˈbenɪfɪt/",
+      "meaning": "n. 利益；好处"
+    },
+    {
+      "word": "campus",
+      "phonetic": "/ˈkæmpəs/",
+      "meaning": "n. 校园"
+    },
+    {
+      "word": "debate",
+      "phonetic": "/dɪˈbeɪt/",
+      "meaning": "n. 辩论；争论"
+    },
+    {
+      "word": "efficient",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "meaning": "adj. 高效的；有能力的"
+    },
+    {
+      "word": "feature",
+      "phonetic": "/ˈfiːtʃə/",
+      "meaning": "n. 特征；特色"
+    }
+  ],
+  "category": "四级单词",
+  "uid": "wb-c19b35caf7854ca1a4db8a7409e56f0a",
+  "image_url": "/covers/cet4.jpg"
+}

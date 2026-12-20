@@ -1,0 +1,38 @@
+{
+  "category": "初中单词",
+  "title": "初中听力词汇",
+  "words": [
+    {
+      "word": "abandon",
+      "phonetic": "/əˈbændən/",
+      "meaning": "v. 放弃；抛弃"
+    },
+    {
+      "word": "benefit",
+      "phonetic": "/ˈbenɪfɪt/",
+      "meaning": "n. 利益；好处"
+    },
+    {
+      "word": "campus",
+      "phonetic": "/ˈkæmpəs/",
+      "meaning": "n. 校园"
+    },
+    {
+      "word": "debate",
+      "phonetic": "/dɪˈbeɪt/",
+      "meaning": "n. 辩论；争论"
+    },
+    {
+      "word": "efficient",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "meaning": "adj. 高效的；有能力的"
+    },
+    {
+      "word": "feature",
+      "phonetic": "/ˈfiːtʃə/",
+      "meaning": "n. 特征；特色"
+    }
+  ],
+  "uid": "wb-ded2d1c2210d45a79a59de9ed334f423",
+  "image_url": "/covers/junior.jpg"
+}

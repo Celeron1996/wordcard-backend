@@ -1,0 +1,38 @@
+{
+  "category": "六级单词",
+  "title": "六级真题词汇",
+  "words": [
+    {
+      "word": "family",
+      "phonetic": "/ˈfæməli/",
+      "meaning": "n. 家庭；家人"
+    },
+    {
+      "word": "garden",
+      "phonetic": "/ˈɡɑːdn/",
+      "meaning": "n. 花园"
+    },
+    {
+      "word": "weather",
+      "phonetic": "/ˈweðə/",
+      "meaning": "n. 天气"
+    },
+    {
+      "word": "abandon",
+      "phonetic": "/əˈbændən/",
+      "meaning": "v. 放弃；抛弃"
+    },
+    {
+      "word": "benefit",
+      "phonetic": "/ˈbenɪfɪt/",
+      "meaning": "n. 利益；好处"
+    },
+    {
+      "word": "campus",
+      "phonetic": "/ˈkæmpəs/",
+      "meaning": "n. 校园"
+    }
+  ],
+  "uid": "wb-92078ea606754df7b07db647c6875d99",
+  "image_url": "/covers/cet6.jpg"
+}

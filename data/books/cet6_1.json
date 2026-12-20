@@ -1,0 +1,38 @@
+{
+  "category": "六级单词",
+  "title": "六级核心词汇",
+  "words": [
+    {
+      "word": "debate",
+      "phonetic": "/dɪˈbeɪt/",
+      "meaning": "n. 辩论；争论"
+    },
+    {
+      "word": "efficient",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "meaning": "adj. 高效的；有能力的"
+    },
+    {
+      "word": "feature",
+      "phonetic": "/ˈfiːtʃə/",
+      "meaning": "n. 特征；特色"
+    },
+    {
+      "word": "apple",
+      "phonetic": "/ˈæpl/",
+      "meaning": "n. 苹果, 苹果树"
+    },
+    {
+      "word": "bread",
+      "phonetic": "/bred/",
+      "meaning": "n. 面包"
+    },
+    {
+      "word": "coffee",
+      "phonetic": "/ˈkɒfi/",
+      "meaning": "n. 咖啡"
+    }
+  ],
+  "uid": "wb-d84fbd257e104c6885e8e2e467bf063c",
+  "image_url": "/covers/cet6.jpg"
+}

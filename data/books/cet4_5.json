@@ -1,0 +1,38 @@
+{
+  "category": "四级单词",
+  "title": "四级阅读词汇",
+  "words": [
+    {
+      "word": "debate",
+      "phonetic": "/dɪˈbeɪt/",
+      "meaning": "n. 辩论；争论"
+    },
+    {
+      "word": "efficient",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "meaning": "adj. 高效的；有能力的"
+    },
+    {
+      "word": "feature",
+      "phonetic": "/ˈfiːtʃə/",
+      "meaning": "n. 特征；特色"
+    },
+    {
+      "word": "apple",
+      "phonetic": "/ˈæpl/",
+      "meaning": "n. 苹果, 苹果树"
+    },
+    {
+      "word": "bread",
+      "phonetic": "/bred/",
+      "meaning": "n. 面包"
+    },
+    {
+      "word": "coffee",
+      "phonetic": "/ˈkɒfi/",
+      "meaning": "n. 咖啡"
+    }
+  ],
+  "uid": "wb-f0dd27d814f74b82818162c634650454",
+  "image_url": "/covers/cet4.jpg"
+}

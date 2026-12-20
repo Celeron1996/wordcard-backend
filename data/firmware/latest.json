@@ -1,0 +1,6 @@
+{
+  "version": "1.7.2",
+  "firmware_file": "wordcard-1.7.2.bin",
+  "sha256": "4ef01090f086a3e5a93fa10eac2d2a615ac928130675d2691ed39318dacf46fe",
+  "notes": "取消左下角和右下角方向箭头显示；保留白底黑字顶栏、左上角80%电池图标与BLE标准电池服务"
+}
